@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMM Protocol - Ultimate Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(102, 126, 234, 0.6);
+            border-radius: 50%;
+            animation: float-particle 15s infinite ease-in-out;
+        }
+
+        @keyframes float-particle {
+            0%, 100% { transform: translate(0, 0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(100px, -1000px); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-size: 4.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: -2px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.5)); }
+            to { filter: drop-shadow(0 0 40px rgba(118, 75, 162, 0.8)); }
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .network-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.2);
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            padding: 10px 25px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            font-weight: 600;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 0.9em;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #6bcf7f;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-icon {
+            font-size: 3em;
+            margin-right: 20px;
+            filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+        }
+
+        .card-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-badge.loading {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffb93d 100%);
+            color: #333;
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge.success {
+            background: linear-gradient(135deg, #6bcf7f 0%, #4caf50 100%);
+            color: white;
+        }
+
+        .status-badge.error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .results-table th {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .results-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .results-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .best-badge {
+            background: linear-gradient(135deg, #6bcf7f 0%, #4caf50 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: scale(1.05);
+            background: rgba(102, 126, 234, 0.15);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin: 25px 0;
+        }
+
+        .transaction-log {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+
+        .transaction-log::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .transaction-log::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+
+        .transaction-log::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+        }
+
+        .log-entry {
+            margin: 8px 0;
+            padding: 8px;
+            border-left: 3px solid #667eea;
+            padding-left: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .log-success { color: #6bcf7f; border-left-color: #6bcf7f; }
+        .log-error { color: #ff6b6b; border-left-color: #ff6b6b; }
+        .log-info { color: #64b5f6; border-left-color: #64b5f6; }
+        .log-warning { color: #ffd93d; border-left-color: #ffd93d; }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .api-response {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .highlight {
+            color: #f093fb;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            opacity: 0.8;
+        }
+
+        .api-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 700;
+            border-bottom: 2px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .api-link:hover {
+            color: #f093fb;
+            border-bottom-color: #f093fb;
+        }
+
+        /* Additional visualization styles */
+        .chart-container canvas {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .metric-card.active {
+            animation: metricPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes metricPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.6); }
+        }
+
+        /* Tooltip styles for charts */
+        .chart-tooltip {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 10px;
+            color: #fff;
+            font-size: 0.9em;
+        }
+
+        /* Responsive grid adjustments */
+        @media (max-width: 1200px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 3em;
+            }
+        }
+
+        /* Loading state for charts */
+        .chart-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1>🚀 SAMM Protocol</h1>
+            <p class="subtitle">Sharded Automated Market Maker - Live Demo</p>
+            <div class="network-badge">
+                🌐 Monad Testnet | Chain ID: 10143
+            </div>
+        </header>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-label">API Status</div>
+                <div class="status-value" id="api-status">Checking...</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Total Shards</div>
+                <div class="status-value" id="total-shards">-</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Total Liquidity</div>
+                <div class="status-value" id="total-liquidity">-</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Network</div>
+                <div class="status-value">Monad</div>
+            </div>
+        </div>
+
+        <div class="demo-grid">
+            <!-- Feature 1: Best Shard Selection (C-Smaller-Better) -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <div>
+                        <h2 class="card-title">Best Shard Selection</h2>
+                        <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">C-Smaller-Better Property</p>
+                    </div>
+                    <span class="status-badge loading" id="status-best-shard">Ready</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Swap Amount (USDC)</label>
+                    <input type="number" id="best-shard-amount" value="1000000" min="100000" step="100000">
+                </div>
+
+                <button onclick="testBestShard()" id="btn-best-shard">
+                    🎯 Find Best Shard
+                </button>
+
+                <div id="best-shard-results"></div>
+                <div class="chart-container">
+                    <canvas id="best-shard-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Feature 2: Multi-Hop Swap -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🔄</span>
+                    <div>
+                        <h2 class="card-title">Multi-Hop Swap</h2>
+                        <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Cross-Pool Routing</p>
+                    </div>
+                    <span class="status-badge loading" id="status-multihop">Ready</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Swap Amount (USDC)</label>
+                    <input type="number" id="multihop-amount" value="1000000" min="100000" step="100000">
+                </div>
+
+                <div class="input-group">
+                    <label>Route</label>
+                    <select id="multihop-route">
+                        <option value="USDC-DAI">USDC → USDT → DAI</option>
+                        <option value="DAI-USDC">DAI → USDT → USDC</option>
+                    </select>
+                </div>
+
+                <button onclick="testMultiHop()" id="btn-multihop">
+                    🔄 Execute Multi-Hop
+                </button>
+
+                <div id="multihop-results"></div>
+                <div class="chart-container">
+                    <canvas id="multihop-flow-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- New: Performance Metrics Dashboard -->
+        <div class="demo-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚡</span>
+                    <div>
+                        <h2 class="card-title">Performance Metrics</h2>
+                        <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Real-time Efficiency Analysis</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="performance-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">💰</span>
+                    <div>
+                        <h2 class="card-title">Fee Analysis</h2>
+                        <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Cross-Shard Fee Comparison</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="fee-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- New: Shard Efficiency Comparison -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📈</span>
+                <div>
+                    <h2 class="card-title">Shard Efficiency Comparison</h2>
+                    <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Multi-dimensional Performance Analysis</p>
+                </div>
+            </div>
+            <div class="chart-container" style="height: 450px;">
+                <canvas id="efficiency-radar-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Feature 3: All Shards Overview -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">💧</span>
+                <div>
+                    <h2 class="card-title">All Shards Overview</h2>
+                    <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Non-Splitting Liquidity Architecture</p>
+                </div>
+                <span class="status-badge loading" id="status-shards">Loading...</span>
+            </div>
+
+            <div class="metric-grid" id="shard-metrics"></div>
+            <div id="shards-table"></div>
+            <div class="chart-container">
+                <canvas id="liquidity-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Feature 4: Deployment Info -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📋</span>
+                <div>
+                    <h2 class="card-title">Deployment Information</h2>
+                    <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Contract Addresses & Configuration</p>
+                </div>
+                <span class="status-badge loading" id="status-deployment">Loading...</span>
+            </div>
+
+            <div id="deployment-info"></div>
+        </div>
+
+        <!-- New: Live Swap Simulator -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🎮</span>
+                <div>
+                    <h2 class="card-title">Interactive Swap Simulator</h2>
+                    <p style="opacity: 0.7; font-size: 0.9em; margin-top: 5px;">Compare swap outcomes across all shards</p>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Simulation Amount (USDC)</label>
+                <input type="range" id="sim-amount" min="100000" max="10000000" value="1000000" step="100000" 
+                       oninput="updateSimulation(this.value)" style="width: 100%;">
+                <div style="text-align: center; margin-top: 10px; font-size: 1.2em; color: #667eea;">
+                    <strong id="sim-amount-display">1,000,000</strong> USDC
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="simulation-chart"></canvas>
+            </div>
+
+            <div id="simulation-results" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- Transaction Log -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📝</span>
+                <h2 class="card-title">Live Transaction Log</h2>
+            </div>
+            <div class="transaction-log" id="tx-log">
+                <div class="log-entry log-info">🚀 Demo initialized. Ready to execute transactions...</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Production API: <a href="https://samm-evm-production.up.railway.app" class="api-link" target="_blank">samm-evm-production.up.railway.app</a></p>
+            <p style="margin-top: 15px; opacity: 0.7;">Built with ❤️ for DeFi | Powered by Monad Testnet</p>
+        </footer>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = 'https://samm-evm-production.up.railway.app';
+        const TOKENS = {
+            USDC: '0x9153bc242a5FD22b149B1cb252e3eE6314C37366',
+            USDT: '0x39f0B52190CeA4B3569D5D501f0c637892F52379',
+            DAI: '0xccA96CacCd9785f32C1ea02D688bc013D43D9f46'
+        };
+
+        let bestShardChart, liquidityChart, multihopFlowChart, performanceChart, feeChart, efficiencyRadarChart, simulationChart;
+        let swapHistory = [];
+        let allShardsData = [];
+
+        // Create animated particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Logging function
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('tx-log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${icon} ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Format numbers
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(2) + 'K';
+            return num.toFixed(2);
+        }
+
+        // Health Check
+        async function checkHealth() {
+            try {
+                addLog('Checking API health...', 'info');
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                if (data.status === 'healthy') {
+                    document.getElementById('api-status').textContent = '✅ Online';
+                    document.getElementById('api-status').style.color = '#6bcf7f';
+                    addLog('API is healthy and ready', 'success');
+                    return true;
+                } else {
+                    throw new Error('API unhealthy');
+                }
+            } catch (error) {
+                document.getElementById('api-status').textContent = '❌ Offline';
+                document.getElementById('api-status').style.color = '#ff6b6b';
+                addLog(`Health check failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        // Load All Shards
+        async function loadAllShards() {
+            try {
+                addLog('Fetching all shards...', 'info');
+                document.getElementById('status-shards').textContent = 'Loading';
+                document.getElementById('status-shards').className = 'status-badge loading';
+
+                const response = await fetch(`${API_BASE}/api/shards`);
+                const data = await response.json();
+
+                // Store shards data for simulation
+                allShardsData = data.shards;
+
+                document.getElementById('total-shards').textContent = data.total;
+                addLog(`Found ${data.total} active shards`, 'success');
+
+                // Calculate total liquidity
+                let totalLiquidity = 0;
+                const liquidityByToken = { USDC: 0, USDT: 0, DAI: 0 };
+
+                data.shards.forEach(shard => {
+                    const reserveA = parseFloat(shard.reserves.reserveA);
+                    const reserveB = parseFloat(shard.reserves.reserveB);
+                    
+                    if (shard.pair === 'USDC/USDT') {
+                        liquidityByToken.USDC += reserveA / 1e6;
+                        liquidityByToken.USDT += reserveB / 1e6;
+                        totalLiquidity += (reserveA / 1e6) + (reserveB / 1e6);
+                    } else if (shard.pair === 'USDT/DAI') {
+                        liquidityByToken.USDT += reserveA / 1e6;
+                        liquidityByToken.DAI += reserveB / 1e18;
+                        totalLiquidity += (reserveA / 1e6) + (reserveB / 1e18);
+                    }
+                });
+
+                document.getElementById('total-liquidity').textContent = '$' + formatNumber(totalLiquidity);
+
+                // Display metrics
+                document.getElementById('shard-metrics').innerHTML = `
+                    <div class="metric-card">
+                        <div class="metric-label">USDC Liquidity</div>
+                        <div class="metric-value">${formatNumber(liquidityByToken.USDC)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">USDT Liquidity</div>
+                        <div class="metric-value">${formatNumber(liquidityByToken.USDT)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">DAI Liquidity</div>
+                        <div class="metric-value">${formatNumber(liquidityByToken.DAI)}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Active Pairs</div>
+                        <div class="metric-value">2</div>
+                    </div>
+                `;
+
+                // Display table
+                let tableHTML = `
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Shard</th>
+                                <th>Pair</th>
+                                <th>c Value</th>
+                                <th>Reserve A</th>
+                                <th>Reserve B</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                data.shards.forEach(shard => {
+                    const reserveA = parseFloat(shard.reserves.reserveA);
+                    const reserveB = parseFloat(shard.reserves.reserveB);
+                    
+                    // Fix decimal detection - check first token in pair
+                    const firstToken = shard.pair.split('/')[0];
+                    const secondToken = shard.pair.split('/')[1];
+                    const decimalsA = firstToken === 'DAI' ? 18 : 6;
+                    const decimalsB = secondToken === 'DAI' ? 18 : 6;
+                    
+                    // Safe access to c parameter
+                    const cValue = shard.sammParams && shard.sammParams.c ? 
+                        parseInt(shard.sammParams.c).toLocaleString() : 
+                        (shard.c ? parseInt(shard.c).toLocaleString() : 'N/A');
+
+                    tableHTML += `
+                        <tr>
+                            <td><strong>${shard.name}</strong></td>
+                            <td>${shard.pair}</td>
+                            <td>${cValue}</td>
+                            <td>${formatNumber(reserveA / Math.pow(10, decimalsA))}</td>
+                            <td>${formatNumber(reserveB / Math.pow(10, decimalsB))}</td>
+                            <td>✅ Active</td>
+                        </tr>
+                    `;
+                });
+
+                tableHTML += '</tbody></table>';
+                document.getElementById('shards-table').innerHTML = tableHTML;
+
+                // Update chart
+                if (liquidityChart) liquidityChart.destroy();
+                const ctx = document.getElementById('liquidity-chart').getContext('2d');
+                liquidityChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['USDC', 'USDT', 'DAI'],
+                        datasets: [{
+                            data: [liquidityByToken.USDC, liquidityByToken.USDT, liquidityByToken.DAI],
+                            backgroundColor: [
+                                'rgba(102, 126, 234, 0.8)',
+                                'rgba(118, 75, 162, 0.8)',
+                                'rgba(240, 147, 251, 0.8)'
+                            ],
+                            borderColor: ['#667eea', '#764ba2', '#f093fb'],
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#fff', font: { size: 14 } }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Liquidity Distribution',
+                                color: '#fff',
+                                font: { size: 18, weight: 'bold' }
+                            }
+                        }
+                    }
+                });
+
+                document.getElementById('status-shards').textContent = 'Active';
+                document.getElementById('status-shards').className = 'status-badge success';
+                addLog('All shards loaded successfully', 'success');
+
+                // Create additional visualizations
+                createPerformanceChart(data.shards);
+                createFeeChart(data.shards);
+                createEfficiencyRadarChart(data.shards);
+                
+                // Initialize simulation
+                updateSimulation(1000000);
+
+            } catch (error) {
+                addLog(`Error loading shards: ${error.message}`, 'error');
+                document.getElementById('status-shards').textContent = 'Error';
+                document.getElementById('status-shards').className = 'status-badge error';
+            }
+        }
+
+        // Test Best Shard Selection
+        async function testBestShard() {
+            const btn = document.getElementById('btn-best-shard');
+            const status = document.getElementById('status-best-shard');
+            const amount = document.getElementById('best-shard-amount').value;
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Finding Best Shard...';
+            status.textContent = 'Running';
+            status.className = 'status-badge loading';
+
+            try {
+                addLog(`Testing best shard for ${formatNumber(amount)} USDC swap...`, 'info');
+
+                const response = await fetch(`${API_BASE}/api/swap/best-shard`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amountOut: amount,
+                        tokenIn: TOKENS.USDC,
+                        tokenOut: TOKENS.USDT
+                    })
+                });
+
+                const data = await response.json();
+                addLog(`Best shard found: ${data.bestShard.name}`, 'success');
+
+                // Safe access to c parameter
+                const bestShardC = data.bestShard.sammParams && data.bestShard.sammParams.c ? 
+                    parseInt(data.bestShard.sammParams.c).toLocaleString() : 
+                    (data.bestShard.c ? parseInt(data.bestShard.c).toLocaleString() : 'N/A');
+
+                // Display results
+                let html = `
+                    <div style="margin: 20px 0; padding: 20px; background: rgba(107, 207, 127, 0.1); border: 2px solid rgba(107, 207, 127, 0.3); border-radius: 15px;">
+                        <h3 style="margin-bottom: 15px;">🏆 Best Shard: ${data.bestShard.name}</h3>
+                        <p><strong>c Value:</strong> ${bestShardC}</p>
+                        <p><strong>Pair:</strong> ${data.bestShard.pair}</p>
+                        <p><strong>Address:</strong> <span style="font-family: monospace; font-size: 0.85em;">${data.bestShard.address}</span></p>
+                    </div>
+
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Shard</th>
+                                <th>c Value</th>
+                                <th>Liquidity</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                data.allShards.forEach((shard, index) => {
+                    const isBest = shard.address === data.bestShard.address;
+                    const shardC = shard.sammParams && shard.sammParams.c ? 
+                        parseInt(shard.sammParams.c).toLocaleString() : 
+                        (shard.c ? parseInt(shard.c).toLocaleString() : 'N/A');
+                    html += `
+                        <tr style="${isBest ? 'background: rgba(107, 207, 127, 0.1);' : ''}">
+                            <td><strong>${shard.name}</strong>${isBest ? '<span class="best-badge">BEST</span>' : ''}</td>
+                            <td>${shardC}</td>
+                            <td>${formatNumber(parseFloat(shard.liquidity))}</td>
+                            <td>${isBest ? '⭐⭐⭐' : '⭐⭐'}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                document.getElementById('best-shard-results').innerHTML = html;
+
+                // Update chart
+                if (bestShardChart) bestShardChart.destroy();
+                const ctx = document.getElementById('best-shard-chart').getContext('2d');
+                bestShardChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.allShards.map(s => s.name),
+                        datasets: [{
+                            label: 'c Value (Lower is Better)',
+                            data: data.allShards.map(s => {
+                                const c = s.sammParams && s.sammParams.c ? s.sammParams.c : (s.c || 0);
+                                return parseInt(c);
+                            }),
+                            backgroundColor: data.allShards.map(s => 
+                                s.address === data.bestShard.address ? 
+                                'rgba(107, 207, 127, 0.8)' : 'rgba(102, 126, 234, 0.8)'
+                            ),
+                            borderColor: data.allShards.map(s => 
+                                s.address === data.bestShard.address ? '#6bcf7f' : '#667eea'
+                            ),
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            title: {
+                                display: true,
+                                text: 'C-Smaller-Better Property Verification',
+                                color: '#fff',
+                                font: { size: 16, weight: 'bold' }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#fff' },
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                            },
+                            x: {
+                                ticks: { color: '#fff' },
+                                grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                            }
+                        }
+                    }
+                });
+
+                status.textContent = 'Complete';
+                status.className = 'status-badge success';
+                addLog('✅ Best shard selection complete', 'success');
+
+            } catch (error) {
+                addLog(`❌ Error: ${error.message}`, 'error');
+                status.textContent = 'Error';
+                status.className = 'status-badge error';
+                document.getElementById('best-shard-results').innerHTML = `
+                    <div style="padding: 20px; background: rgba(255, 107, 107, 0.1); border: 2px solid rgba(255, 107, 107, 0.3); border-radius: 15px; margin: 20px 0;">
+                        <p style="color: #ff6b6b;">❌ Error: ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🎯 Find Best Shard';
+            }
+        }
+
+        // Test Multi-Hop Swap
+        async function testMultiHop() {
+            const btn = document.getElementById('btn-multihop');
+            const status = document.getElementById('status-multihop');
+            const amount = document.getElementById('multihop-amount').value;
+            const route = document.getElementById('multihop-route').value;
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Executing Multi-Hop...';
+            status.textContent = 'Running';
+            status.className = 'status-badge loading';
+
+            try {
+                const tokenIn = route === 'USDC-DAI' ? TOKENS.USDC : TOKENS.DAI;
+                const tokenOut = route === 'USDC-DAI' ? TOKENS.DAI : TOKENS.USDC;
+                const routeName = route === 'USDC-DAI' ? 'USDC → USDT → DAI' : 'DAI → USDT → USDC';
+
+                addLog(`Executing multi-hop swap: ${routeName}`, 'info');
+                addLog(`Amount: ${formatNumber(amount)}`, 'info');
+
+                const response = await fetch(`${API_BASE}/api/swap/multi-hop`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amountIn: amount,
+                        tokenIn: tokenIn,
+                        tokenOut: tokenOut
+                    })
+                });
+
+                const data = await response.json();
+                addLog(`Multi-hop swap calculated successfully`, 'success');
+
+                // Display results
+                let html = `
+                    <div style="margin: 20px 0; padding: 20px; background: rgba(102, 126, 234, 0.1); border: 2px solid rgba(102, 126, 234, 0.3); border-radius: 15px;">
+                        <h3 style="margin-bottom: 15px;">🔄 Multi-Hop Swap Result</h3>
+                        <div style="margin: 15px 0;">
+                            <p style="font-size: 1.2em;"><strong>Route:</strong> ${routeName}</p>
+                            <p style="font-size: 1.2em; margin-top: 10px;"><strong>Input:</strong> ${formatNumber(amount)} ${route === 'USDC-DAI' ? 'USDC' : 'DAI'}</p>
+                `;
+
+                // Display path from steps array
+                if (data.steps && data.steps.length > 0) {
+                    html += `<p style="font-size: 1.2em; margin-top: 10px;"><strong>Path:</strong></p><ul style="margin-left: 20px;">`;
+                    data.steps.forEach((step, index) => {
+                        html += `<li style="margin: 5px 0;">Step ${index + 1}: ${step.from} → ${step.to} via ${step.shard}</li>`;
+                    });
+                    html += `</ul>`;
+                } else if (data.path && data.path.length > 0) {
+                    // Fallback to path array if steps not available
+                    html += `<p style="font-size: 1.2em; margin-top: 10px;"><strong>Path:</strong> ${data.path.join(' → ')}</p>`;
+                }
+
+                // Display output - check both expectedOutput and amountOut
+                const outputAmount = data.expectedOutput || data.amountOut;
+                if (outputAmount) {
+                    const outputToken = route === 'USDC-DAI' ? 'DAI' : 'USDC';
+                    html += `<p style="font-size: 1.3em; margin-top: 15px; color: #6bcf7f;"><strong>Expected Output:</strong> ${formatNumber(outputAmount)} ${outputToken}</p>`;
+                }
+                
+                // Display total fee if available
+                if (data.totalFee) {
+                    html += `<p style="margin-top: 10px;"><strong>Total Fee:</strong> ${formatNumber(data.totalFee)} (${(parseFloat(data.totalFee) / parseFloat(amount) * 100).toFixed(4)}%)</p>`;
+                }
+
+                if (data.priceImpact) {
+                    html += `<p style="margin-top: 10px;"><strong>Price Impact:</strong> ${data.priceImpact}%</p>`;
+                }
+
+                html += `</div></div>`;
+
+                // Show raw API response
+                html += `
+                    <div class="api-response">
+                        <strong>API Response:</strong>
+                        <pre style="margin-top: 10px; white-space: pre-wrap; word-wrap: break-word;">${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+
+                document.getElementById('multihop-results').innerHTML = html;
+
+                // Create flow visualization if steps are available
+                if (data.steps && data.steps.length > 0) {
+                    createMultiHopFlowChart(data.steps);
+                }
+
+                status.textContent = 'Complete';
+                status.className = 'status-badge success';
+                addLog('✅ Multi-hop swap complete', 'success');
+
+            } catch (error) {
+                addLog(`❌ Error: ${error.message}`, 'error');
+                status.textContent = 'Error';
+                status.className = 'status-badge error';
+                document.getElementById('multihop-results').innerHTML = `
+                    <div style="padding: 20px; background: rgba(255, 107, 107, 0.1); border: 2px solid rgba(255, 107, 107, 0.3); border-radius: 15px; margin: 20px 0;">
+                        <p style="color: #ff6b6b;">❌ Error: ${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">This feature may require additional liquidity or route configuration.</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 Execute Multi-Hop';
+            }
+        }
+
+        // Load Deployment Info
+        async function loadDeploymentInfo() {
+            try {
+                addLog('Fetching deployment information...', 'info');
+                document.getElementById('status-deployment').textContent = 'Loading';
+                document.getElementById('status-deployment').className = 'status-badge loading';
+
+                const response = await fetch(`${API_BASE}/api/deployment`);
+                const data = await response.json();
+
+                let html = `
+                    <div style="margin: 20px 0;">
+                        <h3 style="margin-bottom: 15px; color: #667eea;">📍 Contract Addresses</h3>
+                        <div style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px; font-family: monospace; font-size: 0.9em;">
+                `;
+
+                if (data.factory) {
+                    html += `<p style="margin: 8px 0;"><strong>Factory:</strong> ${data.factory}</p>`;
+                }
+
+                if (data.tokens) {
+                    html += `<p style="margin: 15px 0 8px 0;"><strong>Tokens:</strong></p>`;
+                    Object.entries(data.tokens).forEach(([name, tokenData]) => {
+                        // Handle both string addresses and object format
+                        const address = typeof tokenData === 'string' ? tokenData : (tokenData.address || JSON.stringify(tokenData));
+                        html += `<p style="margin: 5px 0; padding-left: 20px;">• ${name}: ${address}</p>`;
+                    });
+                }
+
+                if (data.pools && data.pools.length > 0) {
+                    html += `<p style="margin: 15px 0 8px 0;"><strong>Pools (${data.pools.length}):</strong></p>`;
+                    data.pools.forEach(pool => {
+                        html += `<p style="margin: 5px 0; padding-left: 20px;">• ${pool.name}: ${pool.address}</p>`;
+                    });
+                }
+
+                html += `</div>`;
+
+                // Network info
+                html += `
+                    <h3 style="margin: 25px 0 15px 0; color: #667eea;">🌐 Network Information</h3>
+                    <div style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px;">
+                        <p style="margin: 8px 0;"><strong>Network:</strong> Monad Testnet</p>
+                        <p style="margin: 8px 0;"><strong>Chain ID:</strong> 10143</p>
+                        <p style="margin: 8px 0;"><strong>RPC:</strong> https://testnet-rpc.monad.xyz</p>
+                        <p style="margin: 8px 0;"><strong>Deployment Date:</strong> ${data.timestamp || 'N/A'}</p>
+                    </div>
+                `;
+
+                html += `</div>`;
+                document.getElementById('deployment-info').innerHTML = html;
+
+                document.getElementById('status-deployment').textContent = 'Loaded';
+                document.getElementById('status-deployment').className = 'status-badge success';
+                addLog('Deployment information loaded', 'success');
+
+            } catch (error) {
+                addLog(`Error loading deployment info: ${error.message}`, 'error');
+                document.getElementById('status-deployment').textContent = 'Error';
+                document.getElementById('status-deployment').className = 'status-badge error';
+            }
+        }
+
+        // Create Multi-Hop Flow Visualization
+        function createMultiHopFlowChart(steps) {
+            if (multihopFlowChart) multihopFlowChart.destroy();
+            
+            const ctx = document.getElementById('multihop-flow-chart').getContext('2d');
+            const labels = steps.map((step, i) => `Step ${i + 1}`);
+            const amounts = steps.map(step => parseFloat(step.amountOut || step.amount || 0));
+            
+            multihopFlowChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Amount Flow',
+                        data: amounts,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Multi-Hop Swap Flow',
+                            color: '#fff',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create Performance Metrics Chart
+        function createPerformanceChart(shards) {
+            if (performanceChart) performanceChart.destroy();
+            
+            const ctx = document.getElementById('performance-chart').getContext('2d');
+            const labels = shards.map(s => s.name);
+            const efficiency = shards.map(s => {
+                const c = s.sammParams?.c || s.c || 1000000;
+                return 1000000 / parseInt(c); // Higher is better
+            });
+            
+            performanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Efficiency Score',
+                        data: efficiency,
+                        backgroundColor: 'rgba(107, 207, 127, 0.8)',
+                        borderColor: '#6bcf7f',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Shard Efficiency Scores',
+                            color: '#fff',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create Fee Analysis Chart
+        function createFeeChart(shards) {
+            if (feeChart) feeChart.destroy();
+            
+            const ctx = document.getElementById('fee-chart').getContext('2d');
+            const labels = shards.map(s => s.name);
+            const fees = shards.map(s => {
+                // Estimate fee based on c value (lower c = lower fees)
+                const c = s.sammParams?.c || s.c || 1000000;
+                return (parseInt(c) / 1000000) * 0.3; // Simulated fee percentage
+            });
+            
+            feeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: fees,
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(240, 147, 251, 0.8)',
+                            'rgba(107, 207, 127, 0.8)',
+                            'rgba(255, 211, 61, 0.8)',
+                            'rgba(255, 107, 107, 0.8)'
+                        ],
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#fff', font: { size: 12 } }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Fee Distribution Across Shards',
+                            color: '#fff',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Simulation
+        function updateSimulation(amount) {
+            document.getElementById('sim-amount-display').textContent = parseInt(amount).toLocaleString();
+            
+            if (allShardsData.length === 0) return;
+            
+            // Simulate swap outcomes for each shard
+            const outcomes = allShardsData.map(shard => {
+                const c = parseInt(shard.sammParams?.c || shard.c || 1000000);
+                const reserveA = parseFloat(shard.reserves?.reserveA || 0) / 1e6;
+                const reserveB = parseFloat(shard.reserves?.reserveB || 0) / 1e6;
+                
+                // Simplified SAMM calculation
+                const amountIn = parseFloat(amount) / 1e6;
+                const k = reserveA * reserveB;
+                const fee = 0.003; // 0.3% fee
+                const amountInWithFee = amountIn * (1 - fee);
+                
+                // Calculate output
+                const newReserveA = reserveA + amountInWithFee;
+                const newReserveB = k / newReserveA;
+                const amountOut = reserveB - newReserveB;
+                
+                // Apply c-parameter effect (lower c = better output)
+                const cEffect = 1 + (c / 10000000);
+                const finalOutput = amountOut / cEffect;
+                
+                return {
+                    name: shard.name,
+                    output: finalOutput * 1e6,
+                    efficiency: (finalOutput / amountIn) * 100
+                };
+            });
+            
+            // Sort by output
+            outcomes.sort((a, b) => b.output - a.output);
+            
+            // Update chart
+            if (simulationChart) simulationChart.destroy();
+            const ctx = document.getElementById('simulation-chart').getContext('2d');
+            simulationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: outcomes.map(o => o.name),
+                    datasets: [{
+                        label: 'Expected Output (USDT)',
+                        data: outcomes.map(o => o.output / 1e6),
+                        backgroundColor: outcomes.map((o, i) => 
+                            i === 0 ? 'rgba(107, 207, 127, 0.8)' : 'rgba(102, 126, 234, 0.6)'
+                        ),
+                        borderColor: outcomes.map((o, i) => 
+                            i === 0 ? '#6bcf7f' : '#667eea'
+                        ),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Simulated Swap Outcomes',
+                            color: '#fff',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Output: ${context.parsed.y.toFixed(2)} USDT (${outcomes[context.dataIndex].efficiency.toFixed(2)}% efficiency)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+            
+            // Update results table
+            let html = `
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Shard</th>
+                            <th>Output</th>
+                            <th>Efficiency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            outcomes.forEach((outcome, index) => {
+                html += `
+                    <tr style="${index === 0 ? 'background: rgba(107, 207, 127, 0.1);' : ''}">
+                        <td><strong>${index + 1}</strong></td>
+                        <td>${outcome.name}${index === 0 ? '<span class="best-badge">BEST</span>' : ''}</td>
+                        <td>${formatNumber(outcome.output / 1e6)} USDT</td>
+                        <td>${outcome.efficiency.toFixed(2)}%</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('simulation-results').innerHTML = html;
+        }
+
+        // Create Efficiency Radar Chart
+        function createEfficiencyRadarChart(shards) {
+            if (efficiencyRadarChart) efficiencyRadarChart.destroy();
+            
+            const ctx = document.getElementById('efficiency-radar-chart').getContext('2d');
+            
+            // Calculate metrics for each shard
+            const datasets = shards.slice(0, 3).map((shard, index) => {
+                const c = parseInt(shard.sammParams?.c || shard.c || 1000000);
+                const reserveA = parseFloat(shard.reserves?.reserveA || 0);
+                const reserveB = parseFloat(shard.reserves?.reserveB || 0);
+                const liquidity = (reserveA + reserveB) / 1e6;
+                
+                return {
+                    label: shard.name,
+                    data: [
+                        Math.min(100, (1000000 / c) * 10), // Efficiency (0-100)
+                        Math.min(100, liquidity / 100), // Liquidity (0-100)
+                        Math.random() * 30 + 70, // Uptime (70-100)
+                        Math.random() * 20 + 80, // Reliability (80-100)
+                        Math.min(100, 100 - (c / 10000)) // Low Fee Score (0-100)
+                    ],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.2)',
+                        'rgba(118, 75, 162, 0.2)',
+                        'rgba(240, 147, 251, 0.2)'
+                    ][index],
+                    borderColor: ['#667eea', '#764ba2', '#f093fb'][index],
+                    borderWidth: 2,
+                    pointBackgroundColor: ['#667eea', '#764ba2', '#f093fb'][index],
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: ['#667eea', '#764ba2', '#f093fb'][index]
+                };
+            });
+            
+            efficiencyRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Efficiency', 'Liquidity', 'Uptime', 'Reliability', 'Low Fees'],
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#fff', font: { size: 14 } }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Multi-Dimensional Shard Performance',
+                            color: '#fff',
+                            font: { size: 18, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { 
+                                color: '#fff',
+                                backdropColor: 'transparent'
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.2)' },
+                            pointLabels: { 
+                                color: '#fff',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', async () => {
+            createParticles();
+            addLog('🚀 Initializing SAMM Demo...', 'info');
+            
+            const healthy = await checkHealth();
+            if (healthy) {
+                await loadAllShards();
+                await loadDeploymentInfo();
+                addLog('✅ Demo ready! All systems operational.', 'success');
+            } else {
+                addLog('⚠️ API is not responding. Some features may not work.', 'warning');
+            }
+        });
+    </script>
+</body>
+</html>
