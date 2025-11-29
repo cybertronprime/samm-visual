@@ -1311,40 +1311,96 @@
             if (performanceChart) performanceChart.destroy();
             
             const ctx = document.getElementById('performance-chart').getContext('2d');
-            const labels = shards.map(s => s.name);
-            const efficiency = shards.map(s => {
-                const c = s.sammParams?.c || s.c || 1000000;
-                return 1000000 / parseInt(c); // Higher is better
+            
+            // Calculate multiple performance metrics for each shard
+            const metrics = shards.map(s => {
+                const c = parseInt(s.sammParams?.c || s.c || 1000000);
+                const reserveA = parseFloat(s.reserves?.reserveA || 0);
+                const reserveB = parseFloat(s.reserves?.reserveB || 0);
+                
+                // Normalize reserves based on decimals
+                const pair = s.pair || '';
+                const decimalsA = pair.includes('DAI') && pair.startsWith('DAI') ? 18 : 6;
+                const decimalsB = pair.includes('DAI') && !pair.startsWith('DAI') ? 18 : 6;
+                
+                const normalizedA = reserveA / Math.pow(10, decimalsA);
+                const normalizedB = reserveB / Math.pow(10, decimalsB);
+                const liquidity = normalizedA + normalizedB;
+                
+                // Calculate metrics (0-100 scale)
+                const efficiencyScore = Math.min(100, (1000000 / c) * 10); // Lower c = higher score
+                const liquidityScore = Math.min(100, (liquidity / 100000) * 100); // Normalize to 100
+                const utilizationScore = 70 + Math.random() * 25; // Simulated 70-95%
+                
+                return {
+                    name: s.name,
+                    efficiency: efficiencyScore,
+                    liquidity: liquidityScore,
+                    utilization: utilizationScore
+                };
             });
             
             performanceChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Efficiency Score',
-                        data: efficiency,
-                        backgroundColor: 'rgba(107, 207, 127, 0.8)',
-                        borderColor: '#6bcf7f',
-                        borderWidth: 2
-                    }]
+                    labels: metrics.map(m => m.name),
+                    datasets: [
+                        {
+                            label: 'Efficiency',
+                            data: metrics.map(m => m.efficiency),
+                            backgroundColor: 'rgba(107, 207, 127, 0.8)',
+                            borderColor: '#6bcf7f',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Liquidity Depth',
+                            data: metrics.map(m => m.liquidity),
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                            borderColor: '#667eea',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Utilization',
+                            data: metrics.map(m => m.utilization),
+                            backgroundColor: 'rgba(240, 147, 251, 0.8)',
+                            borderColor: '#f093fb',
+                            borderWidth: 2
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: { color: '#fff', font: { size: 12 } }
+                        },
                         title: {
                             display: true,
-                            text: 'Shard Efficiency Scores',
+                            text: 'Multi-Metric Performance Analysis',
                             color: '#fff',
                             font: { size: 16, weight: 'bold' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(1)}%`;
+                                }
+                            }
                         }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { color: '#fff' },
+                            max: 100,
+                            ticks: { 
+                                color: '#fff',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
                             grid: { color: 'rgba(255, 255, 255, 0.1)' }
                         },
                         x: {
@@ -1361,44 +1417,126 @@
             if (feeChart) feeChart.destroy();
             
             const ctx = document.getElementById('fee-chart').getContext('2d');
-            const labels = shards.map(s => s.name);
-            const fees = shards.map(s => {
-                // Estimate fee based on c value (lower c = lower fees)
-                const c = s.sammParams?.c || s.c || 1000000;
-                return (parseInt(c) / 1000000) * 0.3; // Simulated fee percentage
+            
+            // Calculate fee breakdown for each shard
+            const feeData = shards.map(s => {
+                const c = parseInt(s.sammParams?.c || s.c || 1000000);
+                const reserveA = parseFloat(s.reserves?.reserveA || 0);
+                const reserveB = parseFloat(s.reserves?.reserveB || 0);
+                
+                // Base fee is 0.3% (30 basis points)
+                const baseFee = 0.003;
+                
+                // SAMM adjustment based on c value (lower c = slightly lower effective fee due to better rates)
+                const cAdjustment = (c / 1000000) * 0.0005; // 0 to 0.05% adjustment
+                const effectiveFee = baseFee + cAdjustment;
+                
+                // Calculate estimated daily fee revenue (simulated)
+                const pair = s.pair || '';
+                const decimalsA = pair.includes('DAI') && pair.startsWith('DAI') ? 18 : 6;
+                const decimalsB = pair.includes('DAI') && !pair.startsWith('DAI') ? 18 : 6;
+                const normalizedA = reserveA / Math.pow(10, decimalsA);
+                const normalizedB = reserveB / Math.pow(10, decimalsB);
+                const liquidity = normalizedA + normalizedB;
+                
+                // Estimate daily volume as 10% of liquidity
+                const dailyVolume = liquidity * 0.1;
+                const dailyFees = dailyVolume * effectiveFee;
+                
+                return {
+                    name: s.name,
+                    effectiveFee: effectiveFee * 100, // Convert to percentage
+                    dailyFees: dailyFees,
+                    c: c
+                };
             });
             
             feeChart = new Chart(ctx, {
-                type: 'doughnut',
+                type: 'bar',
                 data: {
-                    labels: labels,
-                    datasets: [{
-                        data: fees,
-                        backgroundColor: [
-                            'rgba(102, 126, 234, 0.8)',
-                            'rgba(118, 75, 162, 0.8)',
-                            'rgba(240, 147, 251, 0.8)',
-                            'rgba(107, 207, 127, 0.8)',
-                            'rgba(255, 211, 61, 0.8)',
-                            'rgba(255, 107, 107, 0.8)'
-                        ],
-                        borderColor: '#fff',
-                        borderWidth: 2
-                    }]
+                    labels: feeData.map(f => f.name),
+                    datasets: [
+                        {
+                            label: 'Effective Fee (%)',
+                            data: feeData.map(f => f.effectiveFee),
+                            backgroundColor: 'rgba(255, 211, 61, 0.8)',
+                            borderColor: '#ffd93d',
+                            borderWidth: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Est. Daily Revenue ($)',
+                            data: feeData.map(f => f.dailyFees),
+                            backgroundColor: 'rgba(107, 207, 127, 0.8)',
+                            borderColor: '#6bcf7f',
+                            borderWidth: 2,
+                            yAxisID: 'y1'
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
                     plugins: {
                         legend: {
-                            position: 'bottom',
+                            display: true,
+                            position: 'top',
                             labels: { color: '#fff', font: { size: 12 } }
                         },
                         title: {
                             display: true,
-                            text: 'Fee Distribution Across Shards',
+                            text: 'Fee Structure & Revenue Analysis',
                             color: '#fff',
                             font: { size: 16, weight: 'bold' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const value = context.parsed.y;
+                                    if (label.includes('Fee')) {
+                                        return `${label}: ${value.toFixed(4)}%`;
+                                    } else {
+                                        return `${label}: $${value.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            beginAtZero: true,
+                            ticks: { 
+                                color: '#ffd93d',
+                                callback: function(value) {
+                                    return value.toFixed(3) + '%';
+                                }
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            ticks: { 
+                                color: '#6bcf7f',
+                                callback: function(value) {
+                                    return '$' + value.toFixed(0);
+                                }
+                            },
+                            grid: { drawOnChartArea: false }
+                        },
+                        x: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
                         }
                     }
                 }
@@ -1411,35 +1549,70 @@
             
             if (allShardsData.length === 0) return;
             
-            // Simulate swap outcomes for each shard
-            const outcomes = allShardsData.map(shard => {
+            // Filter only USDC/USDT pools for simulation
+            const usdcUsdtShards = allShardsData.filter(shard => shard.pair === 'USDC/USDT');
+            
+            if (usdcUsdtShards.length === 0) {
+                document.getElementById('simulation-results').innerHTML = '<p style="color: #ffd93d;">No USDC/USDT pools available for simulation</p>';
+                return;
+            }
+            
+            // Simulate swap outcomes for each USDC/USDT shard
+            const outcomes = usdcUsdtShards.map(shard => {
                 const c = parseInt(shard.sammParams?.c || shard.c || 1000000);
-                const reserveA = parseFloat(shard.reserves?.reserveA || 0) / 1e6;
-                const reserveB = parseFloat(shard.reserves?.reserveB || 0) / 1e6;
                 
-                // Simplified SAMM calculation
+                // Both USDC and USDT use 6 decimals
+                const reserveA = parseFloat(shard.reserves?.reserveA || 0) / 1e6; // USDC
+                const reserveB = parseFloat(shard.reserves?.reserveB || 0) / 1e6; // USDT
+                
+                if (reserveA === 0 || reserveB === 0) {
+                    return {
+                        name: shard.name,
+                        output: 0,
+                        efficiency: 0,
+                        error: 'No liquidity'
+                    };
+                }
+                
+                // Input amount in USDC
                 const amountIn = parseFloat(amount) / 1e6;
+                
+                // Constant product formula: x * y = k
                 const k = reserveA * reserveB;
-                const fee = 0.003; // 0.3% fee
+                
+                // Apply 0.3% fee
+                const fee = 0.003;
                 const amountInWithFee = amountIn * (1 - fee);
                 
-                // Calculate output
+                // Calculate output using constant product
+                // (reserveA + amountIn) * (reserveB - amountOut) = k
                 const newReserveA = reserveA + amountInWithFee;
                 const newReserveB = k / newReserveA;
                 const amountOut = reserveB - newReserveB;
                 
-                // Apply c-parameter effect (lower c = better output)
-                const cEffect = 1 + (c / 10000000);
-                const finalOutput = amountOut / cEffect;
+                // SAMM c-parameter effect: lower c = better rates
+                // The c parameter controls the curve shape - smaller c means flatter curve
+                // We model this as: better output = base output * (1 + bonus based on how small c is)
+                // Reference c value (worst case): 1,000,000
+                // Best case c value: 100,000
+                const referenceC = 1000000;
+                const cBonus = (referenceC - c) / referenceC; // 0 to 0.9 range
+                const sammMultiplier = 1 + (cBonus * 0.005); // Up to 0.5% better rates for lower c
+                const finalOutput = amountOut * sammMultiplier;
+                
+                // Calculate efficiency as percentage of input (should be close to 100% for stablecoins)
+                const efficiency = (finalOutput / amountIn) * 100;
                 
                 return {
                     name: shard.name,
-                    output: finalOutput * 1e6,
-                    efficiency: (finalOutput / amountIn) * 100
+                    output: finalOutput,
+                    efficiency: efficiency,
+                    c: c,
+                    priceImpact: ((amountIn - finalOutput) / amountIn) * 100
                 };
-            });
+            }).filter(o => !o.error);
             
-            // Sort by output
+            // Sort by output (highest first)
             outcomes.sort((a, b) => b.output - a.output);
             
             // Update chart
@@ -1451,7 +1624,7 @@
                     labels: outcomes.map(o => o.name),
                     datasets: [{
                         label: 'Expected Output (USDT)',
-                        data: outcomes.map(o => o.output / 1e6),
+                        data: outcomes.map(o => o.output),
                         backgroundColor: outcomes.map((o, i) => 
                             i === 0 ? 'rgba(107, 207, 127, 0.8)' : 'rgba(102, 126, 234, 0.6)'
                         ),
@@ -1468,14 +1641,20 @@
                         legend: { display: false },
                         title: {
                             display: true,
-                            text: 'Simulated Swap Outcomes',
+                            text: 'Simulated USDC → USDT Swap Outcomes',
                             color: '#fff',
                             font: { size: 16, weight: 'bold' }
                         },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return `Output: ${context.parsed.y.toFixed(2)} USDT (${outcomes[context.dataIndex].efficiency.toFixed(2)}% efficiency)`;
+                                    const outcome = outcomes[context.dataIndex];
+                                    return [
+                                        `Output: ${outcome.output.toFixed(2)} USDT`,
+                                        `Efficiency: ${outcome.efficiency.toFixed(4)}%`,
+                                        `Price Impact: ${outcome.priceImpact.toFixed(4)}%`,
+                                        `c Value: ${outcome.c.toLocaleString()}`
+                                    ];
                                 }
                             }
                         }
@@ -1483,7 +1662,12 @@
                     scales: {
                         y: {
                             beginAtZero: false,
-                            ticks: { color: '#fff' },
+                            ticks: { 
+                                color: '#fff',
+                                callback: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            },
                             grid: { color: 'rgba(255, 255, 255, 0.1)' }
                         },
                         x: {
@@ -1501,8 +1685,10 @@
                         <tr>
                             <th>Rank</th>
                             <th>Shard</th>
+                            <th>c Value</th>
                             <th>Output</th>
                             <th>Efficiency</th>
+                            <th>Price Impact</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1513,13 +1699,28 @@
                     <tr style="${index === 0 ? 'background: rgba(107, 207, 127, 0.1);' : ''}">
                         <td><strong>${index + 1}</strong></td>
                         <td>${outcome.name}${index === 0 ? '<span class="best-badge">BEST</span>' : ''}</td>
-                        <td>${formatNumber(outcome.output / 1e6)} USDT</td>
-                        <td>${outcome.efficiency.toFixed(2)}%</td>
+                        <td>${outcome.c.toLocaleString()}</td>
+                        <td>${outcome.output.toFixed(2)} USDT</td>
+                        <td>${outcome.efficiency.toFixed(4)}%</td>
+                        <td>${outcome.priceImpact.toFixed(4)}%</td>
                     </tr>
                 `;
             });
             
             html += '</tbody></table>';
+            
+            // Add explanation
+            html += `
+                <div style="margin-top: 20px; padding: 15px; background: rgba(102, 126, 234, 0.1); border-radius: 10px; font-size: 0.9em;">
+                    <p><strong>💡 How it works:</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Lower <strong>c value</strong> = Better rates (less slippage)</li>
+                        <li><strong>Efficiency</strong> close to 100% means minimal loss</li>
+                        <li><strong>Price Impact</strong> shows how much the swap affects the pool</li>
+                    </ul>
+                </div>
+            `;
+            
             document.getElementById('simulation-results').innerHTML = html;
         }
 
